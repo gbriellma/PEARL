@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+
+# Datasets
+raspberry/datas/*.csv
+dataset_wireless.csv
+raspberry/dashboard/*.html
+raspberry/treinamento/ModeloVazamento.h
+
+# OS / editores
+.DS_Store
+.vscode/
+*.swp
