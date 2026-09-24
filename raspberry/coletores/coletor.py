@@ -1,13 +1,16 @@
 import serial 
 import csv 
 import time
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 
 # Configurações (entrada usb futuramente vai ser wifi ou wireless)
 PORTAL_SERIAL = '/dev/ttyUSB0'
 BAUD_RATE = 921600
 AMOSTRA_POR_JANELA = 8000
-ARQUIVO_CSV = 'dataset_vazamento.csv'
+ARQUIVO_CSV = os.path.join(BASE_DIR, "..", "datas", "dataset_vazamento.csv")
 
 # Rótulo atual da coleta
 CLASSE_ATUAL = 0 # 0 = Normal, 1 = Vazamento

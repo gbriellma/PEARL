@@ -5,8 +5,13 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 from micromlgen import port
+import os
 
-ARQUIVO_CSV = 'dataset_wireless.csv'
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Ajuste de dir: CSV agora vive em raspberry/datas/ (organizacao em pastas).
+# Nao altera logica de treino — adaptacao v2 (metadata/gap) fica para etapa propria.
+ARQUIVO_CSV = os.path.join(BASE_DIR, "..", "datas", "dataset_wireless.csv")
+SAIDA_MODELO = os.path.join(BASE_DIR, "ModeloVazamento.h")
 
 print("1. Carregando os dados brutos...")
 # Lê o CSV (8000 colunas de áudio + 1 coluna final de classe)
@@ -51,7 +56,7 @@ print("4. Exportando para a linguagem C++ (TinyML)...")
 codigo_c = port(modelo)
 
 # Salva o arquivo de cabeçalho
-with open("ModeloVazamento.h", "w") as arquivo:
+with open(SAIDA_MODELO, "w") as arquivo:
     arquivo.write(codigo_c)
 
-print("Processo concluído! O arquivo 'ModeloVazamento.h' está pronto para ser incluído no ESP32.")
+print(f"Processo concluído! '{SAIDA_MODELO}' pronto para ser incluído no ESP32.")

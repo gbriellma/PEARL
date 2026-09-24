@@ -10,8 +10,11 @@ Protocolo v2 por pacote: [uint32 seq LE][1024x uint16 LE] = 2052 bytes.
 import socket
 import struct
 import csv
+import os
 import time
 from datetime import datetime, timezone
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 IP_ESCUTA = "0.0.0.0"
 PORTA = 5000
@@ -22,7 +25,7 @@ TAMANHO_ESPERADO = 4 + AMOSTRAS_POR_PACOTE * 2  # 2052 bytes
 PACOTES_POR_JANELA = 8
 AMOSTRAS_POR_JANELA = 8000  # compatível com treinamento_base.py
 
-ARQUIVO_CSV = "dataset_wireless_v2.csv"
+ARQUIVO_CSV = os.path.join(BASE_DIR, "..", "datas", "dataset_wireless_v2.csv")
 FLUSH_A_CADA_JANELAS = 4
 
 # Limiares de clipping do ADC 12 bits (0-4095). Contadores viram alerta de hardware.
