@@ -1,0 +1,140 @@
+{
+  "criado_em": "2026-10-25T22:13:34",
+  "dsp": {
+    "fs_hz": 7812.5,
+    "tamanho_janela": 8192,
+    "passo_janela": 8192,
+    "canal_adc": 0,
+    "janela_espectral": "hann",
+    "normalizacao_fft": "abs(rfft)/sum(hann)",
+    "bandas_hz": [
+      [
+        20,
+        200
+      ],
+      [
+        200,
+        800
+      ],
+      [
+        800,
+        1800
+      ],
+      [
+        1800,
+        3000
+      ],
+      [
+        3000,
+        3800
+      ]
+    ]
+  },
+  "features": [
+    "banda_20_200Hz_dB",
+    "banda_200_800Hz_dB",
+    "banda_800_1800Hz_dB",
+    "banda_1800_3000Hz_dB",
+    "banda_3000_3800Hz_dB",
+    "rms_dB",
+    "crest_factor_dB",
+    "frac_alta_freq_dB"
+  ],
+  "classes": {
+    "0": "Normal",
+    "1": "Vazamento"
+  },
+  "modelo": {
+    "tipo": "RandomForestClassifier",
+    "n_estimators": 12,
+    "max_depth": 5,
+    "min_samples_leaf": 5,
+    "random_state": 42
+  },
+  "dataset": {
+    "normal": {
+      "pasta": "Ensaio 1/Sem_Vazamento",
+      "arquivos": [
+        "S0005_E001_SEM_VAZAMENTO_P01_001.bin",
+        "S0005_E001_SEM_VAZAMENTO_P01_002.bin"
+      ],
+      "sessao": "5",
+      "label": "SEM_VAZAMENTO",
+      "janelas": 1726,
+      "crc_invalidos": 0,
+      "lacunas": 0,
+      "amostras_saturadas_canal_todos": 157
+    },
+    "vazamento": {
+      "pasta": "Ensaio 1/Vazamento",
+      "arquivos": [
+        "S0004_E001_VAZAMENTO_P01_001.bin",
+        "S0004_E001_VAZAMENTO_P01_002.bin"
+      ],
+      "sessao": "4",
+      "label": "VAZAMENTO",
+      "janelas": 1725,
+      "crc_invalidos": 0,
+      "lacunas": 0,
+      "amostras_saturadas_canal_todos": 0
+    }
+  },
+  "validacao_holdout_temporal": {
+    "frac_teste": 0.25,
+    "gap_janelas": 5,
+    "acuracia_balanceada": 0.9919,
+    "matriz_confusao": [
+      [
+        432,
+        0
+      ],
+      [
+        7,
+        424
+      ]
+    ],
+    "relatorio": {
+      "Normal": {
+        "precision": 0.9840546697038725,
+        "recall": 1.0,
+        "f1-score": 0.9919632606199771,
+        "support": 432.0
+      },
+      "Vazamento": {
+        "precision": 1.0,
+        "recall": 0.9837587006960556,
+        "f1-score": 0.991812865497076,
+        "support": 431.0
+      },
+      "accuracy": 0.9918887601390498,
+      "macro avg": {
+        "precision": 0.9920273348519362,
+        "recall": 0.9918793503480279,
+        "f1-score": 0.9918880630585265,
+        "support": 863.0
+      },
+      "weighted avg": {
+        "precision": 0.9920180965377438,
+        "recall": 0.9918887601390498,
+        "f1-score": 0.9918881501935921,
+        "support": 863.0
+      }
+    }
+  },
+  "importancia_features": {
+    "banda_20_200Hz_dB": 0.0087,
+    "banda_200_800Hz_dB": 0.3626,
+    "banda_800_1800Hz_dB": 0.3156,
+    "banda_1800_3000Hz_dB": 0.032,
+    "banda_3000_3800Hz_dB": 0.1979,
+    "rms_dB": 0.0622,
+    "crest_factor_dB": 0.0208,
+    "frac_alta_freq_dB": 0.0002
+  },
+  "observacao": "modelo exportado re-treinado com 100% dos dados após avaliação",
+  "ambiente": {
+    "python": "3.14.8",
+    "sklearn": "1.9.1",
+    "numpy": "2.5.3"
+  }
+}
