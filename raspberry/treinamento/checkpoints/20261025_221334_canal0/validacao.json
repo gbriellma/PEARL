@@ -1,0 +1,103 @@
+{
+  "checkpoint": "20261025_221334_canal0",
+  "dsp_consistente": true,
+  "integridade": [
+    {
+      "arquivo": "S0005_E001_SEM_VAZAMENTO_P01_001.bin",
+      "crc": 0,
+      "lacunas": 0,
+      "saturadas_canal": 0,
+      "margem_dc_pct": 24.0
+    },
+    {
+      "arquivo": "S0005_E001_SEM_VAZAMENTO_P01_002.bin",
+      "crc": 0,
+      "lacunas": 0,
+      "saturadas_canal": 157,
+      "margem_dc_pct": 24.0
+    },
+    {
+      "arquivo": "S0004_E001_VAZAMENTO_P01_001.bin",
+      "crc": 0,
+      "lacunas": 0,
+      "saturadas_canal": 0,
+      "margem_dc_pct": 24.8
+    },
+    {
+      "arquivo": "S0004_E001_VAZAMENTO_P01_002.bin",
+      "crc": 0,
+      "lacunas": 0,
+      "saturadas_canal": 0,
+      "margem_dc_pct": 24.8
+    }
+  ],
+  "kfold_blocos": [
+    0.9913,
+    1.0,
+    1.0,
+    1.0,
+    0.9957
+  ],
+  "cohen_d": {
+    "banda_20_200Hz_dB": 0.6,
+    "banda_200_800Hz_dB": 5.4,
+    "banda_800_1800Hz_dB": 5.41,
+    "banda_1800_3000Hz_dB": 1.22,
+    "banda_3000_3800Hz_dB": 2.69,
+    "rms_dB": 1.52,
+    "crest_factor_dB": 1.33,
+    "frac_alta_freq_dB": -0.41
+  },
+  "canais": {
+    "0": [
+      0.9913,
+      1.0,
+      1.0,
+      1.0,
+      0.9957
+    ],
+    "1": [
+      0.8275,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "2": [
+      0.9783,
+      0.9493,
+      0.958,
+      0.9783,
+      0.9319
+    ],
+    "3": [
+      0.9942,
+      1.0,
+      1.0,
+      0.9971,
+      0.971
+    ]
+  },
+  "streaming": {
+    "k_de_n": "3/5",
+    "duracao_janela_s": 1.049,
+    "falsos_alarmes_por_hora_bruto": 0.0,
+    "falsos_alarmes_por_hora_filtrado": 0.0,
+    "latencia_deteccao_s": 3.15,
+    "fracao_janelas_vazamento_alarmadas": 0.9954
+  },
+  "paridade_cpp": {
+    "status": "ok",
+    "amostras": 3451,
+    "iguais": 3451,
+    "warnings_compilacao": 0
+  },
+  "footprint": {
+    "arvores": 12,
+    "nos_totais": 154,
+    "folhas": 83,
+    "profundidade_max": 5,
+    "flash_estimada_bytes": 1350,
+    "comparacoes_por_inferencia_max": 60
+  }
+}

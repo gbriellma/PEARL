@@ -13,6 +13,16 @@ dataset_wireless.csv
 raspberry/dashboard/*.html
 raspberry/treinamento/ModeloVazamento.h
 
+# Checkpoints: versiona .h + metadata.json + validacao.json (registro fixo);
+# ignora binários, o link móvel 'latest' e o modelo legado inválido
+raspberry/treinamento/checkpoints/latest
+raspberry/treinamento/checkpoints/_legado_invalido/
+raspberry/treinamento/checkpoints/**/*.joblib
+
+# Dados brutos dos ensaios (>100 MB, acima do limite do GitHub)
+Ensaio*/
+ensaio*.zip
+
 # OS / editores
 .DS_Store
 .vscode/

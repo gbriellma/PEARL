@@ -1,62 +1,189 @@
-import pandas as pd
-import numpy as np
-from scipy.fft import rfft
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
-from micromlgen import port
+"""
+Treinamento do classificador TinyML de vazamento (PEARL).
+
+Saída: um checkpoint versionado em
+    raspberry/treinamento/checkpoints/<AAAAMMDD_HHMMSS>_canal<N>/
+        ModeloVazamento.h   -> modelo C++ para o firmware (micromlgen)
+        modelo.joblib       -> modelo sklearn (para validação / Raspberry)
+        metadata.json       -> parâmetros de DSP, features, métricas, dataset
+e atualiza o link simbólico `checkpoints/latest` para o checkpoint mais recente.
+
+Uso:
+    python raspberry/treinamento/treinamento_base.py [--canal 0] [--sem-crc]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
 import os
+import platform
+import sys
+from datetime import datetime
 
+import joblib
+import numpy as np
+import sklearn
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    balanced_accuracy_score,
+    classification_report,
+    confusion_matrix,
+)
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pearl_dados as pdados  # noqa: E402
+
+# --- Caminhos ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# Ajuste de dir: CSV agora vive em raspberry/datas/ (organizacao em pastas).
-# Nao altera logica de treino — adaptacao v2 (metadata/gap) fica para etapa propria.
-ARQUIVO_CSV = os.path.join(BASE_DIR, "..", "datas", "dataset_wireless.csv")
-SAIDA_MODELO = os.path.join(BASE_DIR, "ModeloVazamento.h")
+PROJETO_DIR = os.path.abspath(os.path.join(BASE_DIR, "..", ".."))
+DIR_SEM_VAZAMENTO = os.path.join(PROJETO_DIR, "Ensaio 1", "Sem_Vazamento")
+DIR_VAZAMENTO = os.path.join(PROJETO_DIR, "Ensaio 1", "Vazamento")
+DIR_CHECKPOINTS = os.path.join(BASE_DIR, "checkpoints")
 
-print("1. Carregando os dados brutos...")
-# Lê o CSV (8000 colunas de áudio + 1 coluna final de classe)
-df = pd.read_csv(ARQUIVO_CSV, header=None)
+# --- Hiperparâmetros (limitados para caber no microcontrolador) ---
+RF_PARAMS = dict(n_estimators=12, max_depth=5, min_samples_leaf=5, random_state=42)
+FRAC_TESTE = 0.25
+GAP_JANELAS = 5
 
-# Separa as leituras (X) do rótulo (y)
-X_bruto = df.iloc[:, :-1].values
-y = df.iloc[:, -1].values
 
-print("2. Aplicando processamento de sinais (FFT)...")
-def extrair_features(sinal):
-    # Calcula a FFT (Transformada Real de Fourier) do sinal bruto
-    # np.abs extrai a magnitude (a altura dos picos de frequência)
-    espectro = np.abs(rfft(sinal))
-    
-    # Para o ESP32 não travar, não precisamos das 4000 frequências.
-    # Vamos usar apenas os primeiros 30 "bins" (faixas de baixa frequência)
-    # ou os 30 picos mais altos. Aqui, pegamos os 30 primeiros para simplificar a prova de conceito.
-    return espectro[:30]
+def carregar_classe(pasta: str, canal: int, validar_crc: bool):
+    partes = pdados.carregar_sessao(pasta, validar_crc=validar_crc)
+    for p in partes:
+        print(
+            f"   {p.nome}: blocos={p.blocos_ok} crc_inválido={p.blocos_crc_invalido} "
+            f"lacunas={p.lacunas} saturadas={p.amostras_saturadas}"
+        )
+    sinal = pdados.concatenar_partes(partes, canal)
+    X = pdados.extrair_features_sinal(sinal)
+    info = {
+        "pasta": os.path.relpath(pasta, PROJETO_DIR),
+        "arquivos": [p.nome for p in partes],
+        "sessao": partes[0].meta("session") if partes else None,
+        "label": partes[0].meta("label") if partes else None,
+        "janelas": int(len(X)),
+        "crc_invalidos": int(sum(p.blocos_crc_invalido for p in partes)),
+        "lacunas": int(sum(p.lacunas for p in partes)),
+        "amostras_saturadas_canal_todos": int(sum(p.amostras_saturadas for p in partes)),
+    }
+    return X, info
 
-# Aplica a função de extração para cada linha (janela de 1 segundo) do CSV
-X_features = np.array([extrair_features(linha) for linha in X_bruto])
 
-print(f"Dimensão original: {X_bruto.shape} -> Dimensão comprimida: {X_features.shape}")
+def salvar_checkpoint(modelo, metadata: dict, canal: int) -> str:
+    from micromlgen import port
 
-print("3. Treinando o modelo Random Forest...")
-# Divide os dados (80% para treino, 20% para teste)
-X_train, X_test, y_train, y_test = train_test_split(X_features, y, test_size=0.2, random_state=42)
+    nome = f"{datetime.now():%Y%m%d_%H%M%S}_canal{canal}"
+    destino = os.path.join(DIR_CHECKPOINTS, nome)
+    os.makedirs(destino, exist_ok=True)
 
-# Configura uma floresta pequena (10 árvores, profundidade máxima 5)
-# Árvores menores geram arquivos C++ mais leves que cabem na RAM do ESP32
-modelo = RandomForestClassifier(n_estimators=10, max_depth=5, random_state=42)
-modelo.fit(X_train, y_train)
+    codigo_c = port(modelo, classmap={0: "Normal", 1: "Vazamento"})
+    codigo_c = codigo_c.replace("#pragma once\n", "", 1)
+    cabecalho = (
+        "#pragma once\n"
+        "// Gerado automaticamente por treinamento_base.py - NÃO EDITAR\n"
+        f"// Checkpoint: {nome}\n"
+        f"// Entrada: float x[{len(pdados.NOMES_FEATURES)}] = "
+        + ", ".join(pdados.NOMES_FEATURES)
+        + "\n"
+        f"// DSP: fs={pdados.FS} Hz, janela={pdados.TAMANHO_JANELA} amostras, "
+        f"canal ADC={canal}, Hann, FFT normalizada por sum(hann)\n"
+        "#include <stdint.h>\n"
+    )
+    with open(os.path.join(destino, "ModeloVazamento.h"), "w") as f:
+        f.write(cabecalho + codigo_c + "\n")
 
-# Avalia a precisão do modelo
-previsoes = modelo.predict(X_test)
-acuracia = accuracy_score(y_test, previsoes)
-print(f"Acurácia do modelo nos dados de teste: {acuracia * 100:.2f}%")
+    joblib.dump(modelo, os.path.join(destino, "modelo.joblib"))
+    with open(os.path.join(destino, "metadata.json"), "w") as f:
+        json.dump(metadata, f, indent=2, ensure_ascii=False)
 
-print("4. Exportando para a linguagem C++ (TinyML)...")
-# O micromlgen converte o modelo Python em código-fonte C
-codigo_c = port(modelo)
+    # Atualiza o link 'latest'
+    latest = os.path.join(DIR_CHECKPOINTS, "latest")
+    if os.path.islink(latest) or os.path.exists(latest):
+        os.remove(latest)
+    os.symlink(nome, latest)
+    return destino
 
-# Salva o arquivo de cabeçalho
-with open(SAIDA_MODELO, "w") as arquivo:
-    arquivo.write(codigo_c)
 
-print(f"Processo concluído! '{SAIDA_MODELO}' pronto para ser incluído no ESP32.")
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--canal", type=int, default=0, choices=range(4), help="Canal do ADS131M04 (0-3)")
+    ap.add_argument("--sem-crc", action="store_true", help="Não validar CRC dos frames (mais rápido)")
+    args = ap.parse_args()
+
+    print(f"1. Lendo ensaios binários (canal {args.canal})...")
+    X_norm, info_norm = carregar_classe(DIR_SEM_VAZAMENTO, args.canal, not args.sem_crc)
+    X_vaz, info_vaz = carregar_classe(DIR_VAZAMENTO, args.canal, not args.sem_crc)
+    print(f"   -> Janelas Normal: {len(X_norm)} | Vazamento: {len(X_vaz)}")
+
+    print("\n2. Divisão temporal por sessão (início=treino, fim=teste, com gap)...")
+    tr_n, te_n = pdados.divisao_temporal(len(X_norm), FRAC_TESTE, GAP_JANELAS)
+    tr_v, te_v = pdados.divisao_temporal(len(X_vaz), FRAC_TESTE, GAP_JANELAS)
+    X_train = np.vstack([X_norm[tr_n], X_vaz[tr_v]])
+    y_train = np.r_[np.zeros(len(tr_n), int), np.ones(len(tr_v), int)]
+    X_test = np.vstack([X_norm[te_n], X_vaz[te_v]])
+    y_test = np.r_[np.zeros(len(te_n), int), np.ones(len(te_v), int)]
+
+    print("\n3. Treinando Random Forest TinyML...")
+    modelo = RandomForestClassifier(**RF_PARAMS).fit(X_train, y_train)
+
+    print("\n4. Avaliação (holdout temporal):")
+    prev = modelo.predict(X_test)
+    bal = balanced_accuracy_score(y_test, prev)
+    cm = confusion_matrix(y_test, prev)
+    print(f"   Acurácia balanceada: {bal * 100:.2f}%")
+    print("   Matriz de confusão [linhas=real, colunas=previsto]:")
+    print(cm)
+    rel = classification_report(y_test, prev, target_names=["Normal", "Vazamento"], output_dict=True)
+    print(classification_report(y_test, prev, target_names=["Normal", "Vazamento"]))
+
+    importancias = dict(zip(pdados.NOMES_FEATURES, modelo.feature_importances_.round(4).tolist()))
+    print("   Importância das features:")
+    for k, v in sorted(importancias.items(), key=lambda kv: -kv[1]):
+        print(f"     {k:24s} {v:.3f}")
+
+    # Modelo final: re-treina com TODOS os dados para exportação
+    modelo_final = RandomForestClassifier(**RF_PARAMS).fit(
+        np.vstack([X_norm, X_vaz]), np.r_[np.zeros(len(X_norm), int), np.ones(len(X_vaz), int)]
+    )
+
+    metadata = {
+        "criado_em": datetime.now().isoformat(timespec="seconds"),
+        "dsp": {
+            "fs_hz": pdados.FS,
+            "tamanho_janela": pdados.TAMANHO_JANELA,
+            "passo_janela": pdados.TAMANHO_JANELA,
+            "canal_adc": args.canal,
+            "janela_espectral": "hann",
+            "normalizacao_fft": "abs(rfft)/sum(hann)",
+            "bandas_hz": pdados.BANDAS_FREQUENCIA,
+        },
+        "features": pdados.NOMES_FEATURES,
+        "classes": {"0": "Normal", "1": "Vazamento"},
+        "modelo": {"tipo": "RandomForestClassifier", **RF_PARAMS},
+        "dataset": {"normal": info_norm, "vazamento": info_vaz},
+        "validacao_holdout_temporal": {
+            "frac_teste": FRAC_TESTE,
+            "gap_janelas": GAP_JANELAS,
+            "acuracia_balanceada": round(float(bal), 4),
+            "matriz_confusao": cm.tolist(),
+            "relatorio": rel,
+        },
+        "importancia_features": importancias,
+        "observacao": "modelo exportado re-treinado com 100% dos dados após avaliação",
+        "ambiente": {
+            "python": platform.python_version(),
+            "sklearn": sklearn.__version__,
+            "numpy": np.__version__,
+        },
+    }
+
+    try:
+        destino = salvar_checkpoint(modelo_final, metadata, args.canal)
+        print(f"\nCheckpoint salvo em: {os.path.relpath(destino, PROJETO_DIR)}")
+        print(f"   (link: {os.path.relpath(os.path.join(DIR_CHECKPOINTS, 'latest'), PROJETO_DIR)})")
+    except ImportError:
+        print("\n[AVISO] micromlgen não instalado: checkpoint não exportado.")
+
+
+if __name__ == "__main__":
+    main()
