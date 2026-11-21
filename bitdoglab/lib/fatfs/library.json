@@ -1,0 +1,13 @@
+{
+  "name": "fatfs",
+  "version": "0.15.1",
+  "description": "FatFs R0.15 (ChaN) - LFN CP437, exFAT. Camada de disco em src/hw/sd_card.cpp.",
+  "license": "BSD-1-Clause",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "includeDir": "src",
+    "srcDir": "src",
+    "flags": ["-w"]
+  }
+}
