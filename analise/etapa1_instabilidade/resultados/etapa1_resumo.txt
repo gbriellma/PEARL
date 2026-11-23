@@ -1,0 +1,63 @@
+== Evolucao no tempo (mediana por faixa de minutos) ==
+
+rpm
+  V1:  0-2 : 4993.20   2-5 : 4983.60   5-10: 4993.80  10-20: 4964.40  20-33: 4899.60
+  S :  0-2 : 4425.00   2-5 : 4358.40   5-10: 4350.00  10-20: 4261.20  20-33: 4222.80
+  V2:  0-2 : 5023.80   2-5 : 4192.20   5-10: 4155.00  10-20: 4071.60  20-33: 4014.00
+
+rms_ch1_mV
+  V1:  0-2 :    1.37   2-5 :    1.53   5-10:    1.63  10-20:    1.60  20-33:    1.63
+  S :  0-2 :    1.85   2-5 :    1.75   5-10:    1.39  10-20:    1.25  20-33:    1.25
+  V2:  0-2 :    2.20   2-5 :    1.88   5-10:    1.43  10-20:    1.14  20-33:    1.10
+
+rms_ch3_mV
+  V1:  0-2 :    2.46   2-5 :    2.62   5-10:    2.74  10-20:    2.71  20-33:    2.86
+  S :  0-2 :    2.92   2-5 :    2.68   5-10:    2.29  10-20:    2.20  20-33:    2.25
+  V2:  0-2 :    2.97   2-5 :    2.50   5-10:    2.11  10-20:    1.86  20-33:    1.70
+
+piso_ch1_dB
+  V1:  0-2 :  -92.98   2-5 :  -93.53   5-10:  -93.63  10-20:  -93.75  20-33:  -93.87
+  S :  0-2 :  -95.26   2-5 :  -95.32   5-10:  -95.59  10-20:  -95.51  20-33:  -95.68
+  V2:  0-2 :  -92.06   2-5 : -101.46   5-10: -102.48  10-20: -102.45  20-33: -101.74
+
+piso_ch2_dB
+  V1:  0-2 : -100.62   2-5 : -100.86   5-10: -100.57  10-20: -100.12  20-33:  -99.10
+  S :  0-2 : -104.95   2-5 : -102.88   5-10: -103.00  10-20: -102.05  20-33: -100.43
+  V2:  0-2 : -101.25   2-5 : -114.36   5-10: -114.80  10-20: -114.67  20-33: -113.47
+
+rede_ch1_dB
+  V1:  0-2 :  -59.54   2-5 :  -57.71   5-10:  -56.90  10-20:  -57.07  20-33:  -56.82
+  S :  0-2 :  -55.35   2-5 :  -55.95   5-10:  -58.44  10-20:  -59.63  20-33:  -59.67
+  V2:  0-2 :  -54.42   2-5 :  -54.96   5-10:  -57.49  10-20:  -59.82  20-33:  -60.14
+
+razao_piso_ch2_ch1_dB
+  V1:  0-2 :   -7.64   2-5 :   -7.25   5-10:   -6.89  10-20:   -6.42  20-33:   -5.17
+  S :  0-2 :   -9.47   2-5 :   -7.18   5-10:   -7.29  10-20:   -6.59  20-33:   -4.91
+  V2:  0-2 :   -9.25   2-5 :  -12.45   5-10:  -12.42  10-20:  -12.36  20-33:  -11.76
+
+== Correlacao (Spearman) com a rotacao, dentro de cada sessao ==
+  rms_ch0_mV     V1: +0.50  S: +0.86  V2: +0.97
+  rms_ch1_mV     V1: -0.23  S: +0.69  V2: +0.88
+  rms_ch2_mV     V1: -0.21  S: +0.79  V2: +0.96
+  rms_ch3_mV     V1: -0.41  S: +0.26  V2: +0.96
+  piso_ch1_dB    V1: +0.51  S: +0.29  V2: -0.05
+  piso_ch2_dB    V1: -0.47  S: -0.24  V2: -0.28
+
+== Regime (t >= 10 min): diferenca entre sessoes em unidades de desvio-padrao intra-sessao ==
+   (d_mesma_classe = |V1-V2| ; d_classe = |S - media(V1,V2)| ; razao = d_classe/d_mesma_classe)
+  rpm                    V1=  4927.20 S=  4246.20 V2=  4036.80 | d_mesma=  14.2 d_classe=   3.8 razao= 0.26 S ENTRE os V
+  rms_ch0_mV             V1=     3.25 S=     2.44 V2=     2.03 | d_mesma=   8.5 d_classe=   1.4 razao= 0.16 S ENTRE os V
+  rms_ch1_mV             V1=     1.62 S=     1.25 V2=     1.11 | d_mesma=   7.1 d_classe=   1.5 razao= 0.22 S ENTRE os V
+  rms_ch2_mV             V1=     1.49 S=     1.33 V2=     1.09 | d_mesma=   4.3 d_classe=   0.5 razao= 0.10 S ENTRE os V
+  rms_ch3_mV             V1=     2.80 S=     2.22 V2=     1.76 | d_mesma=   6.6 d_classe=   0.4 razao= 0.06 S ENTRE os V
+  piso_ch0_dB            V1=   -83.45 S=   -88.45 V2=   -92.51 | d_mesma=  10.9 d_classe=   0.6 razao= 0.05 S ENTRE os V
+  piso_ch1_dB            V1=   -93.81 S=   -95.55 V2=  -102.14 | d_mesma=   7.7 d_classe=   2.2 razao= 0.29 S ENTRE os V
+  piso_ch2_dB            V1=   -99.50 S=  -101.53 V2=  -114.19 | d_mesma=  11.0 d_classe=   4.0 razao= 0.36 S ENTRE os V
+  piso_ch3_dB            V1=   -89.14 S=   -97.72 V2=   -98.66 | d_mesma=   9.2 d_classe=   3.7 razao= 0.40 S ENTRE os V
+  rede_ch0_dB            V1=   -57.96 S=   -58.98 V2=   -59.49 | d_mesma=   4.2 d_classe=   0.7 razao= 0.17 S ENTRE os V
+  rede_ch1_dB            V1=   -56.95 S=   -59.63 V2=   -60.08 | d_mesma=   7.4 d_classe=   2.6 razao= 0.36 S ENTRE os V
+  rede_ch2_dB            V1=   -58.83 S=   -59.74 V2=   -59.75 | d_mesma=   2.3 d_classe=   1.1 razao= 0.49 S ENTRE os V
+  rede_ch3_dB            V1=   -57.46 S=   -58.24 V2=   -59.45 | d_mesma=   3.1 d_classe=   0.3 razao= 0.11 S ENTRE os V
+  centroide_ch1_hz       V1=   762.34 S=   767.09 V2=   546.40 | d_mesma=   4.4 d_classe=   2.3 razao= 0.52 
+  centroide_ch2_hz       V1=   797.09 S=   812.90 V2=   445.56 | d_mesma=   7.0 d_classe=   3.8 razao= 0.54 
+  razao_piso_ch2_ch1_dB  V1=    -5.71 S=    -5.53 V2=   -12.04 | d_mesma=   7.9 d_classe=   4.2 razao= 0.53 

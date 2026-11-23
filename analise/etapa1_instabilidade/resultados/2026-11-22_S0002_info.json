@@ -1,0 +1,13 @@
+{
+ "amostras": 15069127,
+ "blocos": 58864,
+ "amostras_perdidas": 0,
+ "blocos_crc_adc": 0,
+ "crc_pacote_checados": 294,
+ "crc_pacote_ruins": 0,
+ "sessao_id": "2026-11-22_S0002",
+ "partes": [
+  "S0002_E001_VAZAMENTO_P01_001.bin"
+ ],
+ "janelas": 192
+}
