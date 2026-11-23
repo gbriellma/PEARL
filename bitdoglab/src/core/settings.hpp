@@ -25,8 +25,8 @@ struct Settings
     uint16_t osr = 512;                 ///< 128..16256 -> fs = CLKIN/(2*OSR)
     uint8_t dcblock = 0;                ///< 0 = desligado, 1..15 (THRSHLD_LSB.DCBLOCK)
     uint8_t mux = 0;                    ///< 0 = entradas, 1 = entradas em curto (piso de ruido)
-    /// canal ligado (1) / desligado (0); pelo menos 1 ligado. Padrao: CH0 desligado
-    uint8_t ch_en[4] = {0, 1, 1, 1};
+    /// canal ligado (1) / desligado (0); pelo menos 1 ligado. Padrao: os 4 ligados
+    uint8_t ch_en[4] = {1, 1, 1, 1};
 
     // ---------------- gravacao ----------------
     char label[16] = "SEM_VAZAMENTO";   ///< rotulo/condicao do ensaio
@@ -38,7 +38,7 @@ struct Settings
     uint8_t usb_stream = 1;             ///< permite enviar dados pela USB durante a gravacao
 
     // ---------------- visualizacao ----------------
-    uint8_t view_ch = 1;                ///< primeiro canal ligado no padrao
+    uint8_t view_ch = 0;                ///< primeiro canal ligado no padrao
     uint8_t scope_win = 4;              ///< indice em SCOPE_WINDOWS_MS
     uint8_t scope_scale = 0;            ///< indice em SCOPE_SCALES (0 = auto)
     uint8_t spec_band = 0;              ///< 0: 0..fs/2, 1: 0..fs/8, 2: 0..fs/32

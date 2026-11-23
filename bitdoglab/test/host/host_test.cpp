@@ -116,7 +116,7 @@ static void test_settings()
 
     // canais ligados/desligados
     Settings d;
-    CHECK(ch_mask(d) == 0x0E, "padrao: CH0 desligado, CH1-CH3 ligados (mascara 0x%X)", ch_mask(d));
+    CHECK(ch_mask(d) == 0x0F && d.view_ch == 0, "padrao: CH0-CH3 ligados (mascara 0x%X)", ch_mask(d));
     d.ch_en[1] = 1;
     d.ch_en[0] = 0;
     d.ch_en[2] = 0;
