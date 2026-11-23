@@ -22,7 +22,7 @@ namespace pearl::cfg
 // Identidade
 // ===========================================================================
 constexpr char FW_NAME[] = "PEARL-ADS131M04";
-constexpr char FW_VERSION[] = "1.0.15";
+constexpr char FW_VERSION[] = "1.1.0";
 constexpr char BOARD_NAME[] = "BitDogLab v6 (Pico W, RP2040)";
 
 // ===========================================================================
@@ -158,6 +158,19 @@ constexpr uint32_t SD_SYNC_INTERVAL_MS = 2000;    ///< f_sync periodico (perda m
 // USB (protocolo binario compativel com as ferramentas do XIAO)
 // ===========================================================================
 constexpr std::size_t USB_STAGING_BYTES = 12288;
+
+// ===========================================================================
+// Wi-Fi (CYW43 do Pico W) -> UDP para o Raspberry Pi
+// ===========================================================================
+// O radio usa GP23/GP24/GP25/GP29 internos do Pico W (nada da BitDogLab) e um
+// PIO livre (pio_claim): convive com o SPI do SD no PIO.
+/// Amostras por datagrama: 6 + 8 + 112 x 12 + 2 = 1360 B (< 1472, sem fragmentar IP).
+/// Um bloco de 256 vira 112 + 112 + 32, cada parte um pacote DATA valido.
+constexpr std::size_t UDP_SAMPLES_PER_PACKET = 112;
+constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 20'000;
+constexpr uint32_t WIFI_RETRY_MS = 5'000;
+/// CONFIG repetido por UDP (o coletor pode entrar a qualquer momento).
+constexpr uint32_t UDP_CONFIG_PERIOD_MS = 2'000;
 
 // ===========================================================================
 // Watchdog

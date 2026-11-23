@@ -13,6 +13,9 @@ namespace pearl
 {
 
 enum class Source : uint8_t { Adc = 0, Sim = 1 };
+/// Enlace de dados com o Raspberry Pi. Udp = Wi-Fi (padrao), Usb = so a USB-CDC.
+/// A USB continua aceitando comandos nos dois modos.
+enum class Link : uint8_t { Usb = 0, Udp = 1 };
 
 struct Settings
 {
@@ -50,6 +53,13 @@ struct Settings
     uint8_t joy_inv_y = 0;
     uint8_t oled_flip = 0;
     uint8_t auto_live = 1;              ///< liga o "ao vivo" no boot (se houver ADC ou SIM)
+
+    // ---------------- rede (Wi-Fi do Pico W -> UDP) ----------------
+    Link link = Link::Udp;              ///< enlace padrao: UDP pelo Wi-Fi
+    char wifi_ssid[33] = "PEARL_REDE";  ///< rede (hotspot do Raspberry Pi)
+    char wifi_pass[64] = "SENHA_GENERICA"; ///< vazio = rede aberta
+    char udp_host[16] = "";             ///< IPv4 do coletor; vazio = gateway da rede (o Pi no modo hotspot)
+    uint16_t udp_port = 5000;           ///< porta do coletor e porta local de comandos
 };
 
 // Tabelas usadas pela UI e pelo firmware -----------------------------------
@@ -78,6 +88,8 @@ unsigned first_on_ch(const Settings& s);
 /// "0,1,2,3" -> canais ligados como texto (buffer >= 8 bytes).
 const char* ch_list(uint8_t mask, char* out, std::size_t cap);
 bool osr_valid(unsigned osr);
+/// "a.b.c.d" valido (ou vazio = gateway)?
+bool ipv4_valid(const char* s);
 /// Corrige campos fora da faixa (arquivo editado a mao, versao antiga...).
 void settings_sanitize(Settings& s);
 /// Frequencia de amostragem real [Hz].

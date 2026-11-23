@@ -5,6 +5,7 @@
  *        USB, tela e entradas. Implementa ui::Host (a UI so le o Model e pede
  *        comandos; quem mexe no hardware e o controlador).
  */
+#include <cstddef>
 #include <cstdint>
 
 #include "ff.h"
@@ -62,7 +63,12 @@ private:
     void apply_acq();
     void apply_system();
 
-    // USB
+    // USB e UDP (as respostas/textos vao para os dois enlaces)
+    void link_send(const uint8_t* p, std::size_t n, bool usb_ok, bool udp_ok);
+    void udp_send_block(const Block& b);
+    bool udp_streaming() const;
+    void wifi_apply();
+    void wifi_service(uint32_t now);
     void usb_text(const char* fmt, ...);
     void usb_config();
     void usb_command(char* line);
@@ -92,6 +98,9 @@ private:
     bool sd_error_ = false;
     bool wdg_on_ = false;
     bool free_pending_ = false; ///< espaco livre ainda nao calculado (adiado no boot)
+    bool udp_paused_ = false;   ///< STOP recebido: UDP para de transmitir ate START
+    bool wifi_was_up_ = false;
+    uint32_t last_udp_cfg_ = 0;
 
     // gravacao
     uint64_t rec_t0_us_ = 0;

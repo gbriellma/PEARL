@@ -22,6 +22,7 @@
 #include "sd_card.hpp"
 #include "ssd1306.hpp"
 #include "usb_link.hpp"
+#include "wifi_link.hpp"
 
 namespace pearl
 {
@@ -130,6 +131,9 @@ void Controller::boot()
     else if (!adc_ok_ && settings_.source == Source::Adc) toast("ADC nao detectado");
     else if (!sd_mounted_) toast("Sem cartao SD");
 
+    // Wi-Fi (enlace padrao UDP): liga o radio aqui, antes do watchdog (init ~0,3 s)
+    wifi_apply();
+
     // ja comeca mostrando dados (se houver fonte: ADC detectado ou simulado)
     if (settings_.auto_live && (settings_.source == Source::Sim || adc_ok_)) {
         live_ui_ = true;
@@ -174,7 +178,7 @@ double Controller::fs() const
 // ===========================================================================
 void Controller::update_acq()
 {
-    bool need = live_ui_ || usb_stream_ || recording_ || noise_phase_ > 0;
+    bool need = live_ui_ || usb_stream_ || udp_streaming() || recording_ || noise_phase_ > 0;
     if (need && !acq_on_) acq_start();
     else if (!need && acq_on_) acq_stop();
 }
@@ -230,9 +234,85 @@ void Controller::process_block(const Block& b)
             rec_stop_reason_ = "duracao";
         }
     }
-    if (usb_stream_ && (!recording_ || settings_.usb_stream)) {
+    if (recording_ && !settings_.usb_stream) return; // "USB junto" desligado: so o SD
+    if (usb_stream_) {
         std::size_t n = proto::build_data(g_pkt, b.first_index, b.n, b.flags, b.data);
         usb::send(g_pkt, n);
+    }
+    if (udp_streaming()) udp_send_block(b);
+}
+
+// ===========================================================================
+// UDP (Wi-Fi)
+// ===========================================================================
+bool Controller::udp_streaming() const
+{
+    return settings_.link == Link::Udp && !udp_paused_ && wifi::up();
+}
+
+void Controller::udp_send_block(const Block& b)
+{
+    // Partes de ate UDP_SAMPLES_PER_PACKET amostras: cada uma e um pacote DATA
+    // completo (indice da 1a amostra ajustado), cabendo num quadro sem fragmentar.
+    static uint8_t pkt[proto::data_packet_size(cfg::UDP_SAMPLES_PER_PACKET)];
+    static_assert(sizeof(pkt) <= wifi::MAX_DATAGRAM, "datagrama UDP grande demais");
+    for (uint16_t off = 0; off < b.n;) {
+        uint16_t n = static_cast<uint16_t>(b.n - off);
+        if (n > cfg::UDP_SAMPLES_PER_PACKET) n = static_cast<uint16_t>(cfg::UDP_SAMPLES_PER_PACKET);
+        // perda (FLAG_GAP) so vale para a 1a parte; as demais continuam o indice
+        uint8_t flags = off ? static_cast<uint8_t>(b.flags & ~proto::FLAG_GAP) : b.flags;
+        std::size_t len = proto::build_data(pkt, b.first_index + off, n, flags, b.data + off * cfg::SAMPLE_BYTES);
+        wifi::send(pkt, len);
+        off = static_cast<uint16_t>(off + n);
+    }
+}
+
+void Controller::link_send(const uint8_t* p, std::size_t n, bool usb_ok, bool udp_ok)
+{
+    if (usb_ok && usb::connected()) usb::send(p, n);
+    if (udp_ok && settings_.link == Link::Udp && wifi::up()) wifi::send(p, n);
+}
+
+void Controller::wifi_apply()
+{
+    if (settings_.link == Link::Udp) {
+        if (!wifi::init()) {
+            toast("WiFi: radio falhou");
+            return;
+        }
+        wifi::start(settings_.wifi_ssid, settings_.wifi_pass, settings_.udp_host, settings_.udp_port);
+    } else {
+        wifi::stop();
+    }
+    wifi_was_up_ = false;
+    update_acq();
+}
+
+void Controller::wifi_service(uint32_t now)
+{
+    wifi::service(now);
+    const bool up = wifi::up();
+    if (up != wifi_was_up_) {
+        wifi_was_up_ = up;
+        if (up) {
+            char t[40];
+            std::snprintf(t, sizeof(t), "WiFi %s", wifi::ip_text());
+            toast(t);
+            last_udp_cfg_ = 0; // manda CONFIG ja
+        }
+        update_acq(); // liga/desliga a aquisicao para o fluxo UDP
+    }
+    if (up && settings_.link == Link::Udp && now - last_udp_cfg_ >= cfg::UDP_CONFIG_PERIOD_MS) {
+        last_udp_cfg_ = now;
+        proto::ConfigInfo ci{};
+        ci.clkin_hz = board::clkin_hz();
+        ci.osr = settings_.osr;
+        for (int i = 0; i < 4; ++i) ci.gain[i] = settings_.gain[i];
+        ci.mux = settings_.mux;
+        ci.dcblock = settings_.dcblock;
+        ci.pwr = 2;
+        ci.block_samples = static_cast<uint16_t>(cfg::UDP_SAMPLES_PER_PACKET);
+        wifi::send(g_txt, proto::build_config(g_txt, ci));
     }
 }
 
@@ -552,7 +632,7 @@ void Controller::save_settings()
         toast("Sem cartao SD");
         return;
     }
-    static char buf[1024];
+    static char buf[1536];
     settings_to_text(settings_, buf, sizeof(buf));
     FRESULT r = fs_write_text(CONFIG_PATH, buf);
     toast(r == FR_OK ? "Config salva" : "Falha ao salvar");
@@ -560,7 +640,7 @@ void Controller::save_settings()
 
 bool Controller::load_settings()
 {
-    static char buf[1024];
+    static char buf[1536];
     if (fs_read_text(CONFIG_PATH, buf, sizeof(buf)) <= 0) return false;
     settings_from_text(settings_, buf);
     return true;
@@ -769,18 +849,18 @@ void Controller::toast(const char* msg)
 // ===========================================================================
 void Controller::usb_text(const char* fmt, ...)
 {
-    if (!usb::connected()) return;
+    if (!usb::connected() && !wifi::up()) return;
     char buf[proto::TEXT_MAX + 1];
     va_list ap;
     va_start(ap, fmt);
     std::vsnprintf(buf, sizeof(buf), fmt, ap);
     va_end(ap);
-    usb::send(g_txt, proto::build_text(g_txt, buf));
+    link_send(g_txt, proto::build_text(g_txt, buf), true, true);
 }
 
 void Controller::usb_config()
 {
-    if (!usb::connected()) return;
+    if (!usb::connected() && !wifi::up()) return;
     proto::ConfigInfo ci{};
     ci.clkin_hz = board::clkin_hz();
     ci.osr = settings_.osr;
@@ -789,7 +869,7 @@ void Controller::usb_config()
     ci.dcblock = settings_.dcblock;
     ci.pwr = 2;
     ci.block_samples = static_cast<uint16_t>(cfg::BLOCK_SAMPLES);
-    usb::send(g_txt, proto::build_config(g_txt, ci));
+    link_send(g_txt, proto::build_config(g_txt, ci), true, true);
 }
 
 void Controller::usb_command(char* line)
@@ -813,11 +893,13 @@ void Controller::usb_command(char* line)
             return;
         }
         usb_stream_ = true;
+        udp_paused_ = false;
         update_acq();
         usb_config();
         usb_text(acq_on_ ? "OK START" : "ERR: aquisicao nao iniciou");
     } else if (!strcasecmp(t0, "STOP")) {
         usb_stream_ = false;
+        udp_paused_ = true; // UDP tambem para (START retoma)
         live_ui_ = false; // STOP deve permitir ADCDIAG/REGS, como indica a ajuda.
         update_acq();
         usb_text(recording_ ? "OK STOP (gravacao no SD continua)" : "OK STOP");
@@ -1040,9 +1122,54 @@ void Controller::usb_command(char* line)
         if (recording_) { usb_text("ERR: gravando"); return; }
         watchdog_reboot(0, 0, 0); // imediato: o laco nao pode realimentar este reset
         for (;;) tight_loop_contents();
+    } else if (!strcasecmp(t0, "LINK")) {
+        // LINK -> estado;  LINK UDP|USB -> troca o enlace (SAVE grava no cartao)
+        char* a = next_tok(&p);
+        if (a) {
+            if (!strcasecmp(a, "UDP") || !strcasecmp(a, "WIFI")) settings_.link = Link::Udp;
+            else if (!strcasecmp(a, "USB")) settings_.link = Link::Usb;
+            else {
+                usb_text("ERR: LINK UDP|USB");
+                return;
+            }
+            udp_paused_ = false;
+            wifi_apply();
+        }
+        usb_text("LINK %s wifi=%s ssid=%s ip=%s destino=%s rssi=%d enviados=%lu descartes=%lu",
+                 settings_.link == Link::Udp ? "UDP" : "USB", wifi::state_text(), settings_.wifi_ssid, wifi::ip_text(),
+                 wifi::dest_text(), wifi::rssi(), static_cast<unsigned long>(wifi::sent()),
+                 static_cast<unsigned long>(wifi::drops()));
+    } else if (!strcasecmp(t0, "WIFI")) {
+        // WIFI <ssid> [senha]  (sem espacos; para nomes com espaco edite o config.txt)
+        char* a = next_tok(&p);
+        char* b = next_tok(&p);
+        if (!a) {
+            usb_text("WIFI %s ssid=%s ip=%s destino=%s rssi=%d", wifi::state_text(), settings_.wifi_ssid,
+                     wifi::ip_text(), wifi::dest_text(), wifi::rssi());
+            return;
+        }
+        str_copy(settings_.wifi_ssid, sizeof(settings_.wifi_ssid), a);
+        str_copy(settings_.wifi_pass, sizeof(settings_.wifi_pass), b ? b : "");
+        wifi_apply();
+        usb_text("OK WIFI %s (SAVE para gravar)", settings_.wifi_ssid);
+    } else if (!strcasecmp(t0, "UDPHOST")) {
+        // UDPHOST <ip|GW> [porta]
+        char* a = next_tok(&p);
+        char* b = next_tok(&p);
+        const char* host = (a && strcasecmp(a, "GW")) ? a : "";
+        long port = b ? std::atol(b) : settings_.udp_port;
+        if (!a || !ipv4_valid(host) || port < 1 || port > 65535) {
+            usb_text("ERR: UDPHOST <ip|GW> [porta]");
+            return;
+        }
+        str_copy(settings_.udp_host, sizeof(settings_.udp_host), host);
+        settings_.udp_port = static_cast<uint16_t>(port);
+        wifi_apply();
+        usb_text("OK UDPHOST %s:%u (SAVE para gravar)", host[0] ? host : "gateway", settings_.udp_port);
     } else if (!strcasecmp(t0, "HELP")) {
         usb_text("START STOP INFO REGS RESET GAIN CH OSR MUX DCBLOCK SOURCE ADC|SIM REC [s] RECSTOP LABEL TRIAL POS "
-                 "TIME <epoch> SAVE LS SDBENCH NOISE ADCDIAG STATUS SDINFO SDMOUNT SDHWTEST SCREEN REBOOT");
+                 "TIME <epoch> SAVE LS SDBENCH NOISE ADCDIAG STATUS SDINFO SDMOUNT SDHWTEST SCREEN REBOOT "
+                 "LINK [UDP|USB] WIFI [ssid senha] UDPHOST <ip|GW> [porta]");
     } else {
         usb_text("ERR: comando desconhecido (HELP)");
     }
@@ -1050,7 +1177,7 @@ void Controller::usb_command(char* line)
 
 void Controller::usb_periodic(uint32_t now)
 {
-    if (!usb_stream_ || now - last_stat_ < 1000) return;
+    if ((!usb_stream_ && !udp_streaming()) || now - last_stat_ < 1000) return;
     last_stat_ = now;
     acq::Stats st = acq::stats();
     usb_text("STAT drdy=%lu frames=%lu overrun=%lu full=%lu dmaerr=0 adccrc=%lu ring_hw=%lu usbdrop=%lu",
@@ -1058,6 +1185,9 @@ void Controller::usb_periodic(uint32_t now)
              static_cast<unsigned long>(st.lost), static_cast<unsigned long>(st.ring_full),
              static_cast<unsigned long>(st.crc_err), static_cast<unsigned long>(st.ring_hw),
              static_cast<unsigned long>(usb::drops()));
+    if (udp_streaming())
+        usb_text("NET ip=%s destino=%s rssi=%d enviados=%lu descartes=%lu", wifi::ip_text(), wifi::dest_text(),
+                 wifi::rssi(), static_cast<unsigned long>(wifi::sent()), static_cast<unsigned long>(wifi::drops()));
 }
 
 // ===========================================================================
@@ -1073,6 +1203,9 @@ void Controller::fill_model(uint32_t now)
     m.usb_connected = usb::connected();
     m.usb_streaming = usb_stream_;
     m.usb_drops = usb::drops();
+    m.wifi_up = wifi::up();
+    m.udp_streaming = udp_streaming();
+    str_copy(m.wifi_ip, sizeof(m.wifi_ip), wifi::ip_text());
     m.adc_ok = adc_ok_;
     m.drdy_alarm = acq::drdy_alarm();
     m.acq_running = acq_on_;
@@ -1166,6 +1299,7 @@ void Controller::run()
         resetinfo::mark(resetinfo::PH_USB_CMD);
         // 1) comandos da USB
         while (usb::read_line(line, sizeof(line))) usb_command(line);
+        while (wifi::read_line(line, sizeof(line))) usb_command(line);
         if (usb_stream_ && !usb::connected()) { // PC fechou a porta
             usb_stream_ = false;
             update_acq();
@@ -1242,6 +1376,7 @@ void Controller::run()
         display_service(now);
         resetinfo::mark(resetinfo::PH_USB_OUT);
         usb::service();
+        wifi_service(now);
         usb_periodic(now);
         board::buzzer_service();
         if (now - last_led >= 200) {

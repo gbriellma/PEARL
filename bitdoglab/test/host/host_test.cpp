@@ -101,7 +101,7 @@ static void test_settings()
     a.split_min = 5;
     a.spec_ref_db = -30;
     a.joy_inv_y = 1;
-    char buf[1024];
+    char buf[1536];
     settings_to_text(a, buf, sizeof(buf));
     Settings b;
     int n = settings_from_text(b, buf);
@@ -131,6 +131,29 @@ static void test_settings()
     Settings f;
     settings_from_text(f, "ch0=0\nch1=0\nch2=0\nch3=0\nch4=0\nch1=7\n");
     CHECK(ch_mask(f) == 0x0F, "todos desligados -> saneado para todos ligados (0x%X)", ch_mask(f));
+
+    // rede: padrao UDP; ida e volta; valores invalidos rejeitados
+    Settings g;
+    CHECK(g.link == Link::Udp && !std::strcmp(g.wifi_ssid, "PEARL_REDE") && g.udp_port == 5000 && !g.udp_host[0],
+          "padrao de rede: link=UDP, PEARL_REDE, gateway:5000");
+    g.link = Link::Usb;
+    str_copy(g.wifi_ssid, sizeof(g.wifi_ssid), "Minha Rede");
+    str_copy(g.wifi_pass, sizeof(g.wifi_pass), "s3nh@ 123");
+    str_copy(g.udp_host, sizeof(g.udp_host), "192.168.4.1");
+    g.udp_port = 6000;
+    std::size_t len = settings_to_text(g, buf, sizeof(buf));
+    Settings h;
+    settings_from_text(h, buf);
+    CHECK(len < sizeof(buf) - 1 && h.link == Link::Usb && !std::strcmp(h.wifi_ssid, "Minha Rede") &&
+              !std::strcmp(h.wifi_pass, "s3nh@ 123") && !std::strcmp(h.udp_host, "192.168.4.1") && h.udp_port == 6000,
+          "rede ida e volta (%u bytes de texto)", static_cast<unsigned>(len));
+    Settings k;
+    settings_from_text(k, "link=xyz\nudp_host=300.1.1.1\nudp_port=0\nwifi_ssid=\n");
+    CHECK(k.link == Link::Udp && !k.udp_host[0] && k.udp_port == 5000 && !std::strcmp(k.wifi_ssid, "PEARL_REDE"),
+          "rede: valores invalidos rejeitados");
+    CHECK(ipv4_valid("") && ipv4_valid("10.42.0.1") && !ipv4_valid("1.2.3") && !ipv4_valid("1.2.3.4.") &&
+              !ipv4_valid("a.b.c.d") && !ipv4_valid("1.2.3.4.5"),
+          "validacao de IPv4");
 }
 
 static void fill_block(SimGen& g, Block& b, uint32_t first, uint16_t n, uint8_t flags = proto::FLAG_SIMULATED)

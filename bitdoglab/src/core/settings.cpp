@@ -51,6 +51,30 @@ bool osr_valid(unsigned osr)
     return false;
 }
 
+bool ipv4_valid(const char* s)
+{
+    if (!s || !*s) return true;
+    int parts = 0;
+    while (*s) {
+        if (*s < '0' || *s > '9') return false;
+        long v = 0;
+        int digits = 0;
+        while (*s >= '0' && *s <= '9') {
+            v = v * 10 + (*s++ - '0');
+            if (++digits > 3) return false;
+        }
+        if (v > 255) return false;
+        ++parts;
+        if (*s == '.') {
+            ++s;
+            if (!*s) return false;
+        } else if (*s) {
+            return false;
+        }
+    }
+    return parts == 4;
+}
+
 void str_copy(char* dst, std::size_t cap, const char* src)
 {
     if (!cap) return;
@@ -111,6 +135,12 @@ void settings_sanitize(Settings& s)
     s.joy_inv_y = s.joy_inv_y ? 1 : 0;
     s.oled_flip = s.oled_flip ? 1 : 0;
     s.auto_live = s.auto_live ? 1 : 0;
+    if (s.link != Link::Usb && s.link != Link::Udp) s.link = Link::Udp;
+    s.wifi_ssid[sizeof(s.wifi_ssid) - 1] = '\0';
+    s.wifi_pass[sizeof(s.wifi_pass) - 1] = '\0';
+    s.udp_host[sizeof(s.udp_host) - 1] = '\0';
+    if (!ipv4_valid(s.udp_host)) s.udp_host[0] = '\0';
+    if (!s.udp_port) s.udp_port = 5000;
 }
 
 double sample_rate_hz(uint32_t clkin_hz, uint16_t osr)
@@ -165,12 +195,19 @@ std::size_t settings_to_text(const Settings& s, char* out, std::size_t cap)
                           "joy_inv_x=%u\n"
                           "joy_inv_y=%u\n"
                           "oled_flip=%u\n"
-                          "auto_live=%u\n",
+                          "auto_live=%u\n"
+                          "# rede: link=UDP (Wi-Fi, padrao) ou USB; udp_host vazio = gateway (Raspberry Pi)\n"
+                          "link=%s\n"
+                          "wifi_ssid=%s\n"
+                          "wifi_pass=%s\n"
+                          "udp_host=%s\n"
+                          "udp_port=%u\n",
                           s.source == Source::Sim ? "SIM" : "ADC", s.gain[0], s.gain[1], s.gain[2], s.gain[3], s.osr,
                           s.dcblock, s.mux ? "SHORT" : "NORMAL", s.ch_en[0], s.ch_en[1], s.ch_en[2], s.ch_en[3], s.label, s.trial, s.position,
                           static_cast<unsigned long>(s.duration_s), s.split_min, s.rec_display, s.usb_stream,
                           s.view_ch, s.scope_win, s.scope_scale, s.spec_band, s.spec_avg, s.spec_ref_db, s.sound,
-                          s.led, s.joy_swap, s.joy_inv_x, s.joy_inv_y, s.oled_flip, s.auto_live);
+                          s.led, s.joy_swap, s.joy_inv_x, s.joy_inv_y, s.oled_flip, s.auto_live,
+                          s.link == Link::Usb ? "USB" : "UDP", s.wifi_ssid, s.wifi_pass, s.udp_host, s.udp_port);
     if (n < 0) return 0;
     return (static_cast<std::size_t>(n) < cap) ? static_cast<std::size_t>(n) : cap - 1;
 }
@@ -246,6 +283,21 @@ int settings_from_text(Settings& s, const char* text)
                    key[2] <= '3' && !key[3]) {
             ok = parse_long(val, x) && (x == 0 || x == 1);
             if (ok) s.ch_en[key[2] - '0'] = static_cast<uint8_t>(x);
+        } else if (ieq(key, "link")) {
+            if (ieq(val, "UDP") || ieq(val, "WIFI")) s.link = Link::Udp;
+            else if (ieq(val, "USB")) s.link = Link::Usb;
+            else ok = false;
+        } else if (ieq(key, "wifi_ssid")) {
+            ok = val[0] != '\0';
+            if (ok) str_copy(s.wifi_ssid, sizeof(s.wifi_ssid), val);
+        } else if (ieq(key, "wifi_pass")) {
+            str_copy(s.wifi_pass, sizeof(s.wifi_pass), val);
+        } else if (ieq(key, "udp_host")) {
+            ok = ipv4_valid(val) && std::strlen(val) < sizeof(s.udp_host);
+            if (ok) str_copy(s.udp_host, sizeof(s.udp_host), val);
+        } else if (ieq(key, "udp_port")) {
+            ok = parse_long(val, x) && x >= 1 && x <= 65535;
+            if (ok) s.udp_port = static_cast<uint16_t>(x);
         } else if (ieq(key, "label")) {
             str_copy(s.label, sizeof(s.label), val);
             label_sanitize(s.label);

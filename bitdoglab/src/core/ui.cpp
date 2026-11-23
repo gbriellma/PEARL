@@ -320,6 +320,7 @@ void page_stats(Ui& u, Gfx& g)
     g.textf(0, 42, "buffer %lu/%lu max %lu", static_cast<unsigned long>(m.ring_used),
             static_cast<unsigned long>(m.ring_cap), static_cast<unsigned long>(m.ring_hw));
     g.textf(0, 50, "USB %s desc %lu", m.usb_streaming ? "on" : "off", static_cast<unsigned long>(m.usb_drops));
+    g.textf(0, 57, "WiFi %s", m.wifi_up ? m.wifi_ip : "off");
 }
 
 void page_regs(Ui& u, Gfx& g)
@@ -771,6 +772,7 @@ void header(Ui& u, Gfx& g, const char* title)
     if (m.recording && ((m.now_ms / 500) & 1u)) tag("\x84");
     else if (m.recording) tag(" ");
     if (m.usb_connected) tag(m.usb_streaming ? "U>" : "U");
+    if (m.wifi_up) tag(m.udp_streaming ? "W>" : "W");
     if (m.sd_mounted) tag("SD");
     if (u.s().source == Source::Sim) tag("SIM");
     else if (m.adc_ok) tag(m.drdy_alarm ? "AD!" : "AD");

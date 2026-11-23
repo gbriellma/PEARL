@@ -62,6 +62,9 @@ struct Model
     bool usb_connected = false;
     bool usb_streaming = false;
     uint32_t usb_drops = 0;
+    bool wifi_up = false;        ///< Wi-Fi conectado com destino UDP
+    bool udp_streaming = false;  ///< enviando dados por UDP
+    char wifi_ip[16] = "-";
 
     // ---- ADC ----
     bool adc_ok = false;

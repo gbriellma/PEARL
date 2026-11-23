@@ -29,7 +29,7 @@ target_compile_options(pearl_ads131m04 PRIVATE
     $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wno-missing-field-initializers>)
 
 target_link_libraries(pearl_ads131m04
-    pico_stdlib pico_multicore pico_unique_id
+    pico_stdlib pico_multicore pico_unique_id pico_cyw43_arch_lwip_threadsafe_background
     hardware_spi hardware_i2c hardware_pio hardware_pwm hardware_adc hardware_watchdog hardware_clocks)
 
 pico_enable_stdio_usb(pearl_ads131m04 1)
