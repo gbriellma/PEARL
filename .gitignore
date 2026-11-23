@@ -27,3 +27,6 @@ ensaio*.zip
 .DS_Store
 .vscode/
 *.swp
+
+# Gravacoes brutas da BitDogLab (centenas de MB, acima do limite do GitHub)
+dados/**/*.bin

@@ -1,0 +1,8 @@
+# Um rotulo por linha (max 15 caracteres, A-Z 0-9 _ -)
+SEM_VAZAMENTO
+VAZAMENTO
+BOMBA_DESLIG
+BOMBA_FORA
+RUIDO_CURTO
+PIEZO_FALSO
+TESTE
