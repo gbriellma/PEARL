@@ -1,0 +1,8 @@
+.pio/
+build/
+build_host/
+.vscode/
+*.npz
+*.csv
+__pycache__/
+.venv/
