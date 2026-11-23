@@ -1,0 +1,74 @@
+{
+ "espacial (4)": {
+  "bal_acc": 0.8953072249984461,
+  "dp": 0.13493264206885228,
+  "dobras": [
+   "V1: rec 0.97 esp 0.44",
+   "V2a: rec 1.00 esp 0.97",
+   "V2b: rec 1.00 esp 0.99"
+  ]
+ },
+ "sem coerencia (3)": {
+  "bal_acc": 0.8951281308505564,
+  "dp": 0.12665065923571503,
+  "dobras": [
+   "V1: rec 0.95 esp 0.48",
+   "V2a: rec 1.00 esp 0.94",
+   "V2b: rec 1.00 esp 1.00"
+  ]
+ },
+ "so esp_ch3_ch2 + esp_ch2_ch1": {
+  "bal_acc": 0.8630994046233386,
+  "dp": 0.15607750413489965,
+  "dobras": [
+   "V1: rec 0.95 esp 0.33",
+   "V2a: rec 1.00 esp 1.00",
+   "V2b: rec 0.89 esp 1.00"
+  ]
+ },
+ "espacial, sem V2b no treino": {
+  "bal_acc": 0.8373767228357076,
+  "dp": 0.22418941067315154,
+  "dobras": [
+   "V1: rec 0.25 esp 0.79",
+   "V2a: rec 1.00 esp 0.99",
+   "V2b: rec 1.00 esp 0.99"
+  ]
+ },
+ "espacial C=1": {
+  "bal_acc": 0.9570755457797461,
+  "dp": 0.05188371695795513,
+  "dobras": [
+   "V1: rec 0.97 esp 0.79",
+   "V2a: rec 1.00 esp 0.98",
+   "V2b: rec 1.00 esp 0.99"
+  ]
+ },
+ "espacial C=0.01": {
+  "bal_acc": 0.8325005666898493,
+  "dp": 0.20554567568105786,
+  "dobras": [
+   "V1: rec 0.92 esp 0.16",
+   "V2a: rec 1.00 esp 0.92",
+   "V2b: rec 1.00 esp 0.99"
+  ]
+ },
+ "espacial(3) + bpf_hz": {
+  "bal_acc": 0.7277264923714711,
+  "dp": 0.1915941381386013,
+  "dobras": [
+   "V1: rec 0.90 esp 0.48",
+   "V2a: rec 1.00 esp 0.96",
+   "V2b: rec 0.08 esp 0.95"
+  ]
+ },
+ "espacial(4) + bpf_hz": {
+  "bal_acc": 0.7263418469877171,
+  "dp": 0.1941842225596238,
+  "dobras": [
+   "V1: rec 0.92 esp 0.45",
+   "V2a: rec 1.00 esp 0.96",
+   "V2b: rec 0.08 esp 0.94"
+  ]
+ }
+}

@@ -1,0 +1,698 @@
+[
+ {
+  "modelo": "limiar",
+  "grupo": "nivel_ch1",
+  "n_caract": 1,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.000543773790103317,
+    "especificidade": 0.9982517482517482,
+    "bal_acc": 0.49939776102092576,
+    "suav": {
+     "recall": 0.0,
+     "especificidade": 1.0,
+     "bal_acc": 0.5
+    },
+    "inicio_3min": {
+     "recall": 0.005813953488372093,
+     "especificidade": 1.0,
+     "bal_acc": 0.502906976744186
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 0.0,
+    "especificidade": 0.9719789842381786,
+    "bal_acc": 0.4859894921190893,
+    "suav": {
+     "recall": 0.0,
+     "especificidade": 0.9947460595446584,
+     "bal_acc": 0.4973730297723292
+    },
+    "inicio_3min": {
+     "recall": 0.0,
+     "especificidade": NaN,
+     "bal_acc": 0.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.14717223650385605,
+    "especificidade": 1.0,
+    "bal_acc": 0.5735861182519281,
+    "suav": {
+     "recall": 0.14717223650385605,
+     "especificidade": 1.0,
+     "bal_acc": 0.5735861182519281
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.5196577904639811,
+  "bal_acc_dp": 0.03852396502818457,
+  "bal_acc_suav_media": 0.5236530493414191
+ },
+ {
+  "modelo": "limiar",
+  "grupo": "bomba",
+  "n_caract": 1,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.0027188689505165853,
+    "especificidade": 1.0,
+    "bal_acc": 0.5013594344752583,
+    "suav": {
+     "recall": 0.0032626427406199023,
+     "especificidade": 1.0,
+     "bal_acc": 0.50163132137031
+    },
+    "inicio_3min": {
+     "recall": 0.029069767441860465,
+     "especificidade": 1.0,
+     "bal_acc": 0.5145348837209303
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 0.9811320754716981,
+    "especificidade": 1.0,
+    "bal_acc": 0.9905660377358491,
+    "suav": {
+     "recall": 0.9685534591194969,
+     "especificidade": 1.0,
+     "bal_acc": 0.9842767295597484
+    },
+    "inicio_3min": {
+     "recall": 0.9811320754716981,
+     "especificidade": NaN,
+     "bal_acc": 0.9811320754716981
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.08033419023136247,
+    "especificidade": 0.9440559440559441,
+    "bal_acc": 0.5121950671436533,
+    "suav": {
+     "recall": 0.04498714652956298,
+     "especificidade": 0.9475524475524476,
+     "bal_acc": 0.49626979704100527
+    },
+    "inicio_3min": {
+     "recall": 0.0,
+     "especificidade": NaN,
+     "bal_acc": 0.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.6680401797849201,
+  "bal_acc_dp": 0.22810311925248214,
+  "bal_acc_suav_media": 0.6607259493236879
+ },
+ {
+  "modelo": "limiar",
+  "grupo": "esp_ch3_ch2",
+  "n_caract": 1,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.9679173463839043,
+    "especificidade": 0.47027972027972026,
+    "bal_acc": 0.7190985333318123,
+    "suav": {
+     "recall": 0.9744426318651441,
+     "especificidade": 0.47027972027972026,
+     "bal_acc": 0.7223611760724322
+    },
+    "inicio_3min": {
+     "recall": 0.7383720930232558,
+     "especificidade": 0.2328767123287671,
+     "bal_acc": 0.4856244026760115
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 1.0,
+    "bal_acc": 1.0,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.9428020565552699,
+    "especificidade": 1.0,
+    "bal_acc": 0.971401028277635,
+    "suav": {
+     "recall": 0.9633676092544987,
+     "especificidade": 1.0,
+     "bal_acc": 0.9816838046272494
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.8968331872031491,
+  "bal_acc_dp": 0.12621854244647016,
+  "bal_acc_suav_media": 0.9013483268998939
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "nivel",
+  "n_caract": 4,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.6824361065796629,
+    "especificidade": 0.45454545454545453,
+    "bal_acc": 0.5684907805625588,
+    "suav": {
+     "recall": 0.7928221859706363,
+     "especificidade": 0.3951048951048951,
+     "bal_acc": 0.5939635405377657
+    },
+    "inicio_3min": {
+     "recall": 0.5697674418604651,
+     "especificidade": 0.4794520547945205,
+     "bal_acc": 0.5246097483274929
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 0.9119496855345912,
+    "especificidade": 0.46760070052539404,
+    "bal_acc": 0.6897751930299927,
+    "suav": {
+     "recall": 0.9685534591194969,
+     "especificidade": 0.4395796847635727,
+     "bal_acc": 0.7040665719415348
+    },
+    "inicio_3min": {
+     "recall": 0.9119496855345912,
+     "especificidade": NaN,
+     "bal_acc": 0.9119496855345912
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.021208226221079693,
+    "especificidade": 0.6695804195804196,
+    "bal_acc": 0.3453943229007496,
+    "suav": {
+     "recall": 0.017994858611825194,
+     "especificidade": 0.7027972027972028,
+     "bal_acc": 0.360396030704514
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.5345534321644337,
+  "bal_acc_dp": 0.1426262099334374,
+  "bal_acc_suav_media": 0.5528087143946048
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "bomba",
+  "n_caract": 1,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.5328983143012507,
+    "especificidade": 0.008741258741258742,
+    "bal_acc": 0.2708197865212547,
+    "suav": {
+     "recall": 0.5388798259923872,
+     "especificidade": 0.012237762237762238,
+     "bal_acc": 0.27555879411507467
+    },
+    "inicio_3min": {
+     "recall": 0.28488372093023256,
+     "especificidade": 0.03424657534246575,
+     "bal_acc": 0.15956514813634914
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.0,
+    "bal_acc": 0.5,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 0.0,
+     "bal_acc": 0.5
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.07904884318766067,
+    "especificidade": 0.9440559440559441,
+    "bal_acc": 0.5115523936218024,
+    "suav": {
+     "recall": 0.043059125964010285,
+     "especificidade": 0.9475524475524476,
+     "bal_acc": 0.49530578675822895
+    },
+    "inicio_3min": {
+     "recall": 0.0,
+     "especificidade": NaN,
+     "bal_acc": 0.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.427457393381019,
+  "bal_acc_dp": 0.11085987961285132,
+  "bal_acc_suav_media": 0.4236215269577679
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "espacial",
+  "n_caract": 4,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.9651984774333877,
+    "especificidade": 0.44405594405594406,
+    "bal_acc": 0.7046272107446658,
+    "suav": {
+     "recall": 0.9804241435562806,
+     "especificidade": 0.4423076923076923,
+     "bal_acc": 0.7113659179319864
+    },
+    "inicio_3min": {
+     "recall": 0.8081395348837209,
+     "especificidade": 0.1917808219178082,
+     "bal_acc": 0.49996017840076457
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.968476357267951,
+    "bal_acc": 0.9842381786339756,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.9993573264781491,
+    "especificidade": 0.9947552447552448,
+    "bal_acc": 0.9970562856166969,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   }
+  ],
+  "bal_acc_media": 0.8953072249984461,
+  "bal_acc_dp": 0.13493264206885228,
+  "bal_acc_suav_media": 0.9037886393106621
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "forma",
+  "n_caract": 28,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.06199021207177814,
+    "especificidade": 0.7517482517482518,
+    "bal_acc": 0.40686923191001495,
+    "suav": {
+     "recall": 0.008156606851549755,
+     "especificidade": 0.7534965034965035,
+     "bal_acc": 0.38082655517402664
+    },
+    "inicio_3min": {
+     "recall": 0.040697674418604654,
+     "especificidade": 0.3561643835616438,
+     "bal_acc": 0.19843102899012424
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.9982486865148862,
+    "bal_acc": 0.999124343257443,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.1870179948586118,
+    "especificidade": 0.9982517482517482,
+    "bal_acc": 0.59263487155518,
+    "suav": {
+     "recall": 0.13946015424164523,
+     "especificidade": 1.0,
+     "bal_acc": 0.5697300771208226
+    },
+    "inicio_3min": {
+     "recall": 0.3333333333333333,
+     "especificidade": NaN,
+     "bal_acc": 0.3333333333333333
+    }
+   }
+  ],
+  "bal_acc_media": 0.6662094822408794,
+  "bal_acc_dp": 0.24732090723383762,
+  "bal_acc_suav_media": 0.650185544098283
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "tudo_menos_nivel_bomba",
+  "n_caract": 32,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.09461663947797716,
+    "especificidade": 0.8164335664335665,
+    "bal_acc": 0.4555251029557718,
+    "suav": {
+     "recall": 0.02011963023382273,
+     "especificidade": 0.8496503496503497,
+     "bal_acc": 0.4348849899420862
+    },
+    "inicio_3min": {
+     "recall": 0.046511627906976744,
+     "especificidade": 0.4726027397260274,
+     "bal_acc": 0.25955718381650206
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.9982486865148862,
+    "bal_acc": 0.999124343257443,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.20758354755784061,
+    "especificidade": 1.0,
+    "bal_acc": 0.6037917737789203,
+    "suav": {
+     "recall": 0.17223650385604114,
+     "especificidade": 1.0,
+     "bal_acc": 0.5861182519280206
+    },
+    "inicio_3min": {
+     "recall": 0.4444444444444444,
+     "especificidade": NaN,
+     "bal_acc": 0.4444444444444444
+    }
+   }
+  ],
+  "bal_acc_media": 0.6861470733307118,
+  "bal_acc_dp": 0.22943674514970713,
+  "bal_acc_suav_media": 0.6736677472900355
+ },
+ {
+  "modelo": "logistica",
+  "grupo": "tudo",
+  "n_caract": 37,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.06144643828167482,
+    "especificidade": 0.7954545454545454,
+    "bal_acc": 0.42845049186811013,
+    "suav": {
+     "recall": 0.010331702011963024,
+     "especificidade": 0.8286713286713286,
+     "bal_acc": 0.4195015153416458
+    },
+    "inicio_3min": {
+     "recall": 0.046511627906976744,
+     "especificidade": 0.4383561643835616,
+     "bal_acc": 0.24243389614526917
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.9982486865148862,
+    "bal_acc": 0.999124343257443,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.0038560411311053984,
+    "especificidade": 1.0,
+    "bal_acc": 0.5019280205655527,
+    "suav": {
+     "recall": 0.002570694087403599,
+     "especificidade": 1.0,
+     "bal_acc": 0.5012853470437018
+    },
+    "inicio_3min": {
+     "recall": 0.3333333333333333,
+     "especificidade": NaN,
+     "bal_acc": 0.3333333333333333
+    }
+   }
+  ],
+  "bal_acc_media": 0.643167618563702,
+  "bal_acc_dp": 0.25348060964222713,
+  "bal_acc_suav_media": 0.6402622874617825
+ },
+ {
+  "modelo": "rf",
+  "grupo": "espacial",
+  "n_caract": 4,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.9679173463839043,
+    "especificidade": 0.46678321678321677,
+    "bal_acc": 0.7173502815835605,
+    "suav": {
+     "recall": 0.9744426318651441,
+     "especificidade": 0.4632867132867133,
+     "bal_acc": 0.7188646725759287
+    },
+    "inicio_3min": {
+     "recall": 0.7325581395348837,
+     "especificidade": 0.23972602739726026,
+     "bal_acc": 0.48614208346607196
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.9964973730297724,
+    "bal_acc": 0.9982486865148862,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.8978149100257069,
+    "especificidade": 1.0,
+    "bal_acc": 0.9489074550128535,
+    "suav": {
+     "recall": 0.9029562982005142,
+     "especificidade": 1.0,
+     "bal_acc": 0.9514781491002571
+    },
+    "inicio_3min": {
+     "recall": 0.6666666666666666,
+     "especificidade": NaN,
+     "bal_acc": 0.6666666666666666
+    }
+   }
+  ],
+  "bal_acc_media": 0.8881688077037667,
+  "bal_acc_dp": 0.12245506912317942,
+  "bal_acc_suav_media": 0.8901142738920619
+ },
+ {
+  "modelo": "rf",
+  "grupo": "tudo_menos_nivel_bomba",
+  "n_caract": 32,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.7645459488852637,
+    "especificidade": 0.4195804195804196,
+    "bal_acc": 0.5920631842328417,
+    "suav": {
+     "recall": 0.8847199564980968,
+     "especificidade": 0.4020979020979021,
+     "bal_acc": 0.6434089292979994
+    },
+    "inicio_3min": {
+     "recall": 0.45930232558139533,
+     "especificidade": 0.0273972602739726,
+     "bal_acc": 0.24334979292768397
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 1.0,
+    "especificidade": 0.9947460595446584,
+    "bal_acc": 0.9973730297723292,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 1.0,
+     "especificidade": NaN,
+     "bal_acc": 1.0
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.007712082262210797,
+    "especificidade": 0.9965034965034965,
+    "bal_acc": 0.5021077893828536,
+    "suav": {
+     "recall": 0.007712082262210797,
+     "especificidade": 1.0,
+     "bal_acc": 0.5038560411311054
+    },
+    "inicio_3min": {
+     "recall": 0.5555555555555556,
+     "especificidade": NaN,
+     "bal_acc": 0.5555555555555556
+    }
+   }
+  ],
+  "bal_acc_media": 0.6971813344626749,
+  "bal_acc_dp": 0.21542095799514274,
+  "bal_acc_suav_media": 0.715754990143035
+ },
+ {
+  "modelo": "rf",
+  "grupo": "tudo",
+  "n_caract": 37,
+  "dobras": [
+   {
+    "teste": "V1+S_bloco0",
+    "recall": 0.7612833061446438,
+    "especificidade": 0.4160839160839161,
+    "bal_acc": 0.5886836111142799,
+    "suav": {
+     "recall": 0.8227297444263186,
+     "especificidade": 0.39335664335664333,
+     "bal_acc": 0.608043193891481
+    },
+    "inicio_3min": {
+     "recall": 0.622093023255814,
+     "especificidade": 0.02054794520547945,
+     "bal_acc": 0.3213204842306467
+    }
+   },
+   {
+    "teste": "V2a+S_bloco1",
+    "recall": 0.9937106918238994,
+    "especificidade": 0.9982486865148862,
+    "bal_acc": 0.9959796891693928,
+    "suav": {
+     "recall": 1.0,
+     "especificidade": 1.0,
+     "bal_acc": 1.0
+    },
+    "inicio_3min": {
+     "recall": 0.9937106918238994,
+     "especificidade": NaN,
+     "bal_acc": 0.9937106918238994
+    }
+   },
+   {
+    "teste": "V2b+S_bloco2",
+    "recall": 0.005784061696658098,
+    "especificidade": 0.9982517482517482,
+    "bal_acc": 0.5020179049742032,
+    "suav": {
+     "recall": 0.003213367609254499,
+     "especificidade": 1.0,
+     "bal_acc": 0.5016066838046273
+    },
+    "inicio_3min": {
+     "recall": 0.3333333333333333,
+     "especificidade": NaN,
+     "bal_acc": 0.3333333333333333
+    }
+   }
+  ],
+  "bal_acc_media": 0.6955604017526253,
+  "bal_acc_dp": 0.2153548193782969,
+  "bal_acc_suav_media": 0.7032166258987028
+ }
+]
