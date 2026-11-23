@@ -1,0 +1,17 @@
+[Unit]
+Description=P.E.A.R.L. - coletor da BitDogLab (UDP padrao / USB)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USUARIO@
+Group=dialout
+EnvironmentFile=-/etc/default/pearl-coletor
+WorkingDirectory=@RAIZ@/raspberry/coletores
+ExecStart=@RAIZ@/.venv/bin/python -u @RAIZ@/raspberry/coletores/coletor_pearl.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

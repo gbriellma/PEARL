@@ -1,0 +1,17 @@
+# /etc/default/pearl-coletor - configuracao do coletor P.E.A.R.L.
+# Depois de editar: sudo systemctl restart pearl-coletor
+
+# udp (padrao: Wi-Fi da BitDogLab) ou usb (cabo USB na Pi)
+PEARL_FONTE=udp
+# porta UDP (igual a udp_port do config.txt da placa)
+PEARL_PORTA=5000
+# porta USB (vazio = detecta a BitDogLab sozinho)
+PEARL_SERIAL=
+# rotulo / numero do ensaio / posicao do sensor (vao no nome e no META do .bin)
+PEARL_ROTULO=SEM_VAZAMENTO
+PEARL_ENSAIO=1
+PEARL_POSICAO=1
+# novo arquivo a cada N minutos
+PEARL_DIVIDIR_MIN=10
+# comandos enviados a placa ao conectar, separados por ';' (ex.: OSR 512;GAIN 32)
+PEARL_CMDS=
