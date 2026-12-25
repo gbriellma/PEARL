@@ -25,10 +25,11 @@ Os dados brutos devem estar em `Ensaio 1/Sem_Vazamento` e `Ensaio 1/Vazamento`
 ## Formato do frame `.bin`
 
 ```
-A5 5A | tipo(1) | flags(1) | tam(2, LE) | payload(tam) | CRC16(2, LE)
+A5 5A | tipo(1) | reservado(1) | tam(2, LE) | payload(tam) | CRC16(2, LE)
 CRC = CRC-16/CCITT-FALSE sobre tipo..payload
-tipo 1 (ADC): [índice u32 LE][status 4B][256 amostras × 4 canais × int24 BIG-ENDIAN]
+tipo 1 (ADC): [índice u32 LE][n u16 LE][flags u8][reservado u8][n amostras × 4 canais × int24 BIG-ENDIAN]
 tipo 2: texto META / END / SUM
+tipo 3: cabeçalho de sessão (CONFIG)
 ```
 
 ## Vetor de features (ordem fixa, entrada do `predict`)
