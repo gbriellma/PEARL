@@ -11,6 +11,7 @@ PORTAL_SERIAL = '/dev/ttyUSB0'
 BAUD_RATE = 921600
 AMOSTRA_POR_JANELA = 8000
 ARQUIVO_CSV = os.path.join(BASE_DIR, "..", "datas", "dataset_vazamento.csv")
+os.makedirs(os.path.dirname(ARQUIVO_CSV), exist_ok=True)
 
 # Rótulo atual da coleta
 CLASSE_ATUAL = 0 # 0 = Normal, 1 = Vazamento

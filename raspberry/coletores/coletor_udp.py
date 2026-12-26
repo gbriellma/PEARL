@@ -58,6 +58,8 @@ def pct_clipping(amostras: list[int]) -> float:
     return clip / len(amostras) if amostras else 0.0
 
 
+os.makedirs(os.path.dirname(ARQUIVO_CSV), exist_ok=True)
+
 with open(ARQUIVO_CSV, mode="a", newline="") as arquivo:
     escritor = csv.writer(arquivo)
 

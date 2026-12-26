@@ -1,6 +1,8 @@
 .pio/
 build/
 build_host/
+saida/
+sd_driver_test
 .vscode/
 *.npz
 *.csv

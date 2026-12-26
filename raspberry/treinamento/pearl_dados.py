@@ -11,12 +11,12 @@ replicada BIT A BIT no firmware embarcado, pois o modelo exportado
 (ModeloVazamento.h) recebe exatamente esse vetor de features.
 
 Formato do arquivo .bin (validado empiricamente nos ensaios):
-  Frame = A5 5A | tipo(1) | flags(1) | tam(2, LE) | payload(tam) | CRC16(2, LE)
+  Frame = A5 5A | tipo(1) | reservado(1) | tam(2, LE) | payload(tam) | CRC16(2, LE)
   CRC   = CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) sobre tipo..payload
   Tipos:
-    1 -> bloco ADC: [indice_primeira_amostra u32 LE][status 4B][256 x 4 canais x int24 BIG-ENDIAN]
+    1 -> bloco ADC: [indice_primeira_amostra u32 LE][n u16 LE][flags u8][reservado u8][n x 4 canais x int24 BIG-ENDIAN]
     2 -> texto META / END / SUM
-    3 -> cabeçalho de sessão
+    3 -> cabeçalho de sessão (CONFIG)
 """
 
 from __future__ import annotations

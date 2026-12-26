@@ -5,7 +5,11 @@ def ao_receber_mensagem(client, userdata, msg):
     print(f"Alerta recebido no tópico {msg.topic}: {msg.payload.decode()}")
 
 # Configuração do Cliente
-cliente = mqtt.Client()
+# paho-mqtt >= 2.0 exige a versão da API de callbacks; 1.x não tem esse símbolo.
+if hasattr(mqtt, "CallbackAPIVersion"):
+    cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+else:
+    cliente = mqtt.Client()
 cliente.on_message = ao_receber_mensagem
 
 # Conecta ao Broker local (o próprio Rasp) e assina o tópico

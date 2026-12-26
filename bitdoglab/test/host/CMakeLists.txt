@@ -1,5 +1,6 @@
 # Testes no PC do codigo portavel (src/core) + FatFs.
-#   cmake -S test/host -B build_host && cmake --build build_host && build_host/host_test saida/
+#   mkdir -p saida && cmake -S test/host -B build_host && cmake --build build_host && build_host/host_test saida/
+#   'saida/' precisa existir: o host_test grava arquivos extraidos e nao cria o diretorio.
 cmake_minimum_required(VERSION 3.13)
 project(pearl_host_test C CXX)
 set(CMAKE_CXX_STANDARD 17)
